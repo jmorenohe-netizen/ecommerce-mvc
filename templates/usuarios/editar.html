@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Editar Usuario ({{ usuario.rol }})</h2>
+<form method="POST" class="card p-4">
+    <div class="mb-3"><label>Nombre de Usuario</label><input type="text" name="nombre_usuario" value="{{ usuario.nombre_usuario }}" class="form-control" required></div>
+    <div class="mb-3"><label>Dirección</label><input type="text" name="direccion" value="{{ usuario._direccion }}" class="form-control" required></div>
+    <div class="mb-3"><label>Celular</label><input type="text" name="celular" value="{{ usuario._celular }}" class="form-control" required></div>
+    <div class="mb-3"><label>Correo</label><input type="email" name="correo" value="{{ usuario._correo }}" class="form-control" required></div>
+    <div class="mb-3"><label>RUT</label><input type="text" name="rut" value="{{ usuario._rut }}" class="form-control" required></div>
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+</form>
+{% endblock %}

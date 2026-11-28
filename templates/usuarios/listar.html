@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h2>Gestión de Usuarios (Clientes y Vendedores)</h2>
+    <a href="/usuarios/crear" class="btn btn-primary">+ Nuevo Usuario</a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th><th>Rol</th><th>Usuario</th><th>Correo</th><th>Celular</th><th>RUT</th><th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td><span class="badge bg-info text-dark">{{ u.rol }}</span></td>
+            <td>{{ u.nombre_usuario }}</td>
+            <td>{{ u._correo }}</td>
+            <td>{{ u._celular }}</td>
+            <td>{{ u._rut }}</td>
+            <td class="d-flex gap-2">
+                <a href="/usuarios/editar/{{ u.id }}" class="btn btn-sm btn-warning">Editar</a>
+                <form action="/usuarios/eliminar/{{ u.id }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Crear Usuario</h2>
+<form method="POST" class="card p-4">
+    <div class="mb-3">
+        <label>Tipo de Usuario (Rol)</label>
+        <select name="rol" class="form-select" required>
+            <option value="cliente">Cliente</option>
+            <option value="vendedor">Vendedor</option>
+        </select>
+    </div>
+    <div class="mb-3"><label>ID</label><input type="text" name="id" class="form-control" required></div>
+    <div class="mb-3"><label>Nombre de Usuario</label><input type="text" name="nombre_usuario" class="form-control" required></div>
+    <div class="mb-3"><label>Dirección</label><input type="text" name="direccion" class="form-control" required></div>
+    <div class="mb-3"><label>Celular</label><input type="text" name="celular" class="form-control" required></div>
+    <div class="mb-3"><label>Correo</label><input type="email" name="correo" class="form-control" required></div>
+    <div class="mb-3"><label>RUT</label><input type="text" name="rut" class="form-control" required></div>
+    <button type="submit" class="btn btn-success">Guardar</button>
+</form>
+{% endblock %}
