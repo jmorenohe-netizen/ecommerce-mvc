@@ -1,1 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h2>Gestión de Productos</h2>
+    <a href="/productos/crear" class="btn btn-primary">+ Nuevo Producto</a>
+</div>
 
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in productos %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.descripcion }}</td>
+            <td>${{ "%.2f"|format(p.precio) }}</td>
+            <td>
+                <span class="badge {{ 'bg-success' if p.stock > 0 else 'bg-danger' }}">
+                    {{ p.stock }} uds.
+                </span>
+            </td>
+            <td class="d-flex gap-2">
+                <a href="/productos/editar/{{ p.id }}" class="btn btn-sm btn-warning">Editar</a>
+                <form action="/productos/eliminar/{{ p.id }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
