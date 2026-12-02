@@ -1,1 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Editar Carrito ({{ carrito.id }})</h2>
 
+<form method="POST" class="mt-3">
+    <div class="mb-3">
+        <label class="form-label">Cliente</label>
+        <select name="id_usuario" class="form-select" required>
+            {% for cliente in clientes %}
+            <option value="{{ cliente.id }}" {% if cliente.id == carrito.id_usuario %}selected{% endif %}>
+                {{ cliente.id }} - {{ cliente.nombre_usuario }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <hr>
+    <h5>Agregar Producto al Carrito</h5>
+    <div class="row">
+        <div class="col-md-8 mb-3">
+            <label class="form-label">Producto</label>
+            <select name="id_producto" class="form-select">
+                <option value="">-- Seleccione un producto para agregar --</option>
+                {% for prod in productos %}
+                <option value="{{ prod.id }}">{{ prod.nombre }} (${{ "%.2f"|format(prod.precio) }} | Stock: {{ prod.stock }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label">Cantidad</label>
+            <input type="number" name="cantidad" min="1" value="1" class="form-control">
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+    <a href="/carritos" class="btn btn-secondary">Volver</a>
+</form>
+
+<hr class="my-4">
+<h5>Productos actuales en el carrito (Total: ${{ "%.2f"|format(carrito.valor_total()) }})</h5>
+{% if carrito.items %}
+<table class="table table-bordered mt-2">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Precio Unitario</th>
+            <th>Cantidad</th>
+            <th>Subtotal</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in carrito.items %}
+        <tr>
+            <td>{{ item.producto.nombre }}</td>
+            <td>${{ "%.2f"|format(item.producto.precio) }}</td>
+            <td>{{ item.cantidad }}</td>
+            <td>${{ "%.2f"|format(item.subtotal) }}</td>
+            <td>
+                <form action="/carritos/{{ carrito.id }}/eliminar-item/{{ item.producto.id }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-danger">Quitar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">Este carrito aún no tiene productos.</p>
+{% endif %}
+{% endblock %}
