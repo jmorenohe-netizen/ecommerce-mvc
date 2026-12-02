@@ -56,6 +56,139 @@ def eliminar_usuario(id):
 # ================= PERSONA 3: CARRITOS =================
 
 # ================= PERSONA 4: PEDIDOS, PAGOS Y ENTREGAS =================
+from models.pedido import Pedido
+from models.pago import Pago
+from models.entrega import Entrega
+from controllers.pedido_controller import PedidoController
+from controllers.pago_controller import PagoController
+from controllers.entrega_controller import EntregaController
+
+# --- CRUD PEDIDOS ---
+@app.route("/pedidos")
+def listar_pedidos():
+    pedidos = PedidoController.listar_todos()
+    return render_template("pedidos/listar.html", pedidos=pedidos)
+
+@app.route("/pedidos/crear", methods=["GET", "POST"])
+def crear_pedido():
+    if request.method == "POST":
+        nuevo = Pedido(
+            request.form["id"],
+            request.form["id_usuario"],
+            request.form["fecha"],
+            request.form["estado"],
+            request.form["total"]
+        )
+        PedidoController.crear(nuevo)
+        return redirect(url_for("listar_pedidos"))
+    clientes = UsuarioController.listar_clientes()
+    return render_template("pedidos/crear.html", clientes=clientes)
+
+@app.route("/pedidos/editar/<id>", methods=["GET", "POST"])
+def editar_pedido(id):
+    pedido = PedidoController.obtener_por_id(id)
+    if request.method == "POST":
+        PedidoController.actualizar(
+            id,
+            request.form["id_usuario"],
+            request.form["fecha"],
+            request.form["estado"],
+            request.form["total"]
+        )
+        return redirect(url_for("listar_pedidos"))
+    clientes = UsuarioController.listar_clientes()
+    return render_template("pedidos/editar.html", pedido=pedido, clientes=clientes)
+
+@app.route("/pedidos/eliminar/<id>", methods=["POST"])
+def eliminar_pedido(id):
+    PedidoController.eliminar(id)
+    return redirect(url_for("listar_pedidos"))
+
+# --- CRUD PAGOS ---
+@app.route("/pagos")
+def listar_pagos():
+    pagos = PagoController.listar_todos()
+    return render_template("pagos/listar.html", pagos=pagos)
+
+@app.route("/pagos/crear", methods=["GET", "POST"])
+def crear_pago():
+    if request.method == "POST":
+        nuevo = Pago(
+            request.form["id"],
+            request.form["id_pedido"],
+            request.form["metodo"],
+            request.form["monto"],
+            request.form["fecha_pago"],
+            request.form["estado_pago"]
+        )
+        PagoController.crear(nuevo)
+        return redirect(url_for("listar_pagos"))
+    pedidos = PedidoController.listar_todos()
+    return render_template("pagos/crear.html", pedidos=pedidos)
+
+@app.route("/pagos/editar/<id>", methods=["GET", "POST"])
+def editar_pago(id):
+    pago = PagoController.obtener_por_id(id)
+    if request.method == "POST":
+        PagoController.actualizar(
+            id,
+            request.form["id_pedido"],
+            request.form["metodo"],
+            request.form["monto"],
+            request.form["fecha_pago"],
+            request.form["estado_pago"]
+        )
+        return redirect(url_for("listar_pagos"))
+    pedidos = PedidoController.listar_todos()
+    return render_template("pagos/editar.html", pago=pago, pedidos=pedidos)
+
+@app.route("/pagos/eliminar/<id>", methods=["POST"])
+def eliminar_pago(id):
+    PagoController.eliminar(id)
+    return redirect(url_for("listar_pagos"))
+
+# --- CRUD ENTREGAS ---
+@app.route("/entregas")
+def listar_entregas():
+    entregas = EntregaController.listar_todos()
+    return render_template("entregas/listar.html", entregas=entregas)
+
+@app.route("/entregas/crear", methods=["GET", "POST"])
+def crear_entrega():
+    if request.method == "POST":
+        nueva = Entrega(
+            request.form["id"],
+            request.form["id_pedido"],
+            request.form["direccion_envio"],
+            request.form["transportadora"],
+            request.form["guia"],
+            request.form["estado_entrega"]
+        )
+        EntregaController.crear(nueva)
+        return redirect(url_for("listar_entregas"))
+    pedidos = PedidoController.listar_todos()
+    return render_template("entregas/crear.html", pedidos=pedidos)
+
+@app.route("/entregas/editar/<id>", methods=["GET", "POST"])
+def editar_entrega(id):
+    entrega = EntregaController.obtener_por_id(id)
+    if request.method == "POST":
+        EntregaController.actualizar(
+            id,
+            request.form["id_pedido"],
+            request.form["direccion_envio"],
+            request.form["transportadora"],
+            request.form["guia"],
+            request.form["estado_entrega"]
+        )
+        return redirect(url_for("listar_entregas"))
+    pedidos = PedidoController.listar_todos()
+    return render_template("entregas/editar.html", entrega=entrega, pedidos=pedidos)
+
+@app.route("/entregas/eliminar/<id>", methods=["POST"])
+def eliminar_entrega(id):
+    EntregaController.eliminar(id)
+    return redirect(url_for("listar_entregas"))
 
 if __name__ == "__main__":
     app.run(debug=True)
