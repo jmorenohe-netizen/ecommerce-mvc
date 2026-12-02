@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item"><a class="nav-link active" href="/pedidos">Pedidos</a></li>
+    <li class="nav-item"><a class="nav-link" href="/pagos">Pagos</a></li>
+    <li class="nav-item"><a class="nav-link" href="/entregas">Entregas</a></li>
+</ul>
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>Gestión de Pedidos</h2>
+    <a href="/pedidos/crear" class="btn btn-primary">+ Nuevo Pedido</a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID Pedido</th><th>ID Cliente</th><th>Fecha</th><th>Estado</th><th>Total</th><th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pedidos %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.id_usuario }}</td>
+            <td>{{ p.fecha }}</td>
+            <td><span class="badge bg-secondary">{{ p.estado }}</span></td>
+            <td>${{ "%.2f"|format(p.total) }}</td>
+            <td class="d-flex gap-2">
+                <a href="/pedidos/editar/{{ p.id }}" class="btn btn-sm btn-warning">Editar</a>
+                <form action="/pedidos/eliminar/{{ p.id }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

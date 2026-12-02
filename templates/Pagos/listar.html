@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item"><a class="nav-link" href="/pedidos">Pedidos</a></li>
+    <li class="nav-item"><a class="nav-link active" href="/pagos">Pagos</a></li>
+    <li class="nav-item"><a class="nav-link" href="/entregas">Entregas</a></li>
+</ul>
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>Gestión de Pagos</h2>
+    <a href="/pagos/crear" class="btn btn-primary">+ Registrar Pago</a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID Pago</th><th>ID Pedido</th><th>Método</th><th>Monto</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pagos %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.id_pedido }}</td>
+            <td>{{ p.metodo }}</td>
+            <td>${{ "%.2f"|format(p.monto) }}</td>
+            <td>{{ p.fecha_pago }}</td>
+            <td><span class="badge bg-info text-dark">{{ p.estado_pago }}</span></td>
+            <td class="d-flex gap-2">
+                <a href="/pagos/editar/{{ p.id }}" class="btn btn-sm btn-warning">Editar</a>
+                <form action="/pagos/eliminar/{{ p.id }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

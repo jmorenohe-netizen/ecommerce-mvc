@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item"><a class="nav-link" href="/pedidos">Pedidos</a></li>
+    <li class="nav-item"><a class="nav-link" href="/pagos">Pagos</a></li>
+    <li class="nav-item"><a class="nav-link active" href="/entregas">Entregas</a></li>
+</ul>
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>Gestión de Entregas</h2>
+    <a href="/entregas/crear" class="btn btn-primary">+ Nueva Entrega</a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID Entrega</th><th>ID Pedido</th><th>Dirección Envío</th><th>Transportadora</th><th>Guía</th><th>Estado</th><th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in entregas %}
+        <tr>
+            <td>{{ e.id }}</td>
+            <td>{{ e.id_pedido }}</td>
+            <td>{{ e.direccion_envio }}</td>
+            <td>{{ e.transportadora }}</td>
+            <td>{{ e.guia }}</td>
+            <td><span class="badge bg-success">{{ e.estado_entrega }}</span></td>
+            <td class="d-flex gap-2">
+                <a href="/entregas/editar/{{ e.id }}" class="btn btn-sm btn-warning">Editar</a>
+                <form action="/entregas/eliminar/{{ e.id }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

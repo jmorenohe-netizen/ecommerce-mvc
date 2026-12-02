@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Editar Entrega #{{ entrega.id }}</h2>
+<form method="POST" class="mt-3">
+    <div class="mb-3">
+        <label class="form-label">ID Entrega</label>
+        <input type="text" class="form-control" value="{{ entrega.id }}" disabled>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Pedido Asociado</label>
+        <select name="id_pedido" class="form-select" required>
+            {% for ped in pedidos %}
+            <option value="{{ ped.id }}" {% if ped.id == entrega.id_pedido %}selected{% endif %}>
+                Pedido #{{ ped.id }} - Cliente {{ ped.id_usuario }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Dirección de Envío</label>
+        <input type="text" name="direccion_envio" class="form-control" value="{{ entrega.direccion_envio }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Transportadora</label>
+        <input type="text" name="transportadora" class="form-control" value="{{ entrega.transportadora }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Número de Guía</label>
+        <input type="text" name="guia" class="form-control" value="{{ entrega.guia }}" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Estado de Entrega</label>
+        <select name="estado_entrega" class="form-select" required>
+            {% for est in ['En preparación', 'En camino', 'Entregado', 'Novedad'] %}
+            <option value="{{ est }}" {% if est == entrega.estado_entrega %}selected{% endif %}>{{ est }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+    <a href="/entregas" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}
