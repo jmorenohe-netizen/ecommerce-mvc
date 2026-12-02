@@ -1,1 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h2>Gestión de Carritos</h2>
+    <a href="/carritos/crear" class="btn btn-primary">+ Nuevo Carrito</a>
+</div>
 
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID Carrito</th>
+            <th>ID Cliente</th>
+            <th>Productos</th>
+            <th>Total Unidades</th>
+            <th>Valor Total</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in carritos %}
+        <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.id_usuario }}</td>
+            <td>
+                {% if c.items %}
+                    <ul class="mb-0 ps-3">
+                        {% for item in c.items %}
+                        <li>{{ item.producto.nombre }} (x{{ item.cantidad }}) - ${{ "%.2f"|format(item.subtotal) }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <span class="text-muted">Vacío</span>
+                {% endif %}
+            </td>
+            <td><span class="badge bg-info text-dark">{{ c.total_productos }}</span></td>
+            <td>${{ "%.2f"|format(c.valor_total()) }}</td>
+            <td class="d-flex gap-2">
+                <a href="/carritos/editar/{{ c.id }}" class="btn btn-sm btn-warning">Editar / Agregar Items</a>
+                <form action="/carritos/eliminar/{{ c.id }}" method="POST">
+                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
