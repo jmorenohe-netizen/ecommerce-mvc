@@ -52,8 +52,97 @@ def eliminar_usuario(id):
     return redirect(url_for("listar_usuarios"))
 
 # ================= PERSONA 2: PRODUCTOS =================
+from models.producto import Producto
+from controllers.producto_controller import ProductoController
+
+@app.route("/productos")
+def listar_productos():
+    productos = ProductoController.listar_todos()
+    return render_template("productos/listar.html", productos=productos)
+
+@app.route("/productos/crear", methods=["GET", "POST"])
+def crear_producto():
+    if request.method == "POST":
+        nuevo = Producto(
+            request.form["id"],
+            request.form["nombre"],
+            request.form["descripcion"],
+            request.form["precio"],
+            request.form["stock"]
+        )
+        ProductoController.crear(nuevo)
+        return redirect(url_for("listar_productos"))
+    return render_template("productos/crear.html")
+
+@app.route("/productos/editar/<id>", methods=["GET", "POST"])
+def editar_producto(id):
+    producto = ProductoController.obtener_por_id(id)
+    if request.method == "POST":
+        ProductoController.actualizar(
+            id,
+            request.form["nombre"],
+            request.form["descripcion"],
+            request.form["precio"],
+            request.form["stock"]
+        )
+        return redirect(url_for("listar_productos"))
+    return render_template("productos/editar.html", producto=producto)
+
+@app.route("/productos/eliminar/<id>", methods=["POST"])
+def eliminar_producto(id):
+    ProductoController.eliminar(id)
+    return redirect(url_for("listar_productos"))
 
 # ================= PERSONA 3: CARRITOS =================
+from models.carrito import Carrito
+from controllers.carrito_controller import CarritoController
+
+@app.route("/carritos")
+def listar_carritos():
+    carritos = CarritoController.listar_todos()
+    return render_template("carritos/listar.html", carritos=carritos)
+
+@app.route("/carritos/crear", methods=["GET", "POST"])
+def crear_carrito():
+    if request.method == "POST":
+        nuevo = Carrito(
+            request.form["id"],
+            request.form["id_usuario"]
+        )
+        CarritoController.crear(nuevo)
+        # Si seleccionaron un producto inicial al crear el carrito:
+        id_producto = request.form.get("id_producto")
+        cantidad = request.form.get("cantidad")
+        if id_producto and cantidad:
+            CarritoController.agregar_producto(nuevo.id, id_producto, int(cantidad))
+        return redirect(url_for("listar_carritos"))
+    clientes = UsuarioController.listar_clientes()
+    productos = ProductoController.listar_todos()
+    return render_template("carritos/crear.html", clientes=clientes, productos=productos)
+
+@app.route("/carritos/editar/<id>", methods=["GET", "POST"])
+def editar_carrito(id):
+    carrito = CarritoController.obtener_por_id(id)
+    if request.method == "POST":
+        CarritoController.actualizar(id, request.form["id_usuario"])
+        id_producto = request.form.get("id_producto")
+        cantidad = request.form.get("cantidad")
+        if id_producto and cantidad:
+            CarritoController.agregar_producto(id, id_producto, int(cantidad))
+        return redirect(url_for("listar_carritos"))
+    clientes = UsuarioController.listar_clientes()
+    productos = ProductoController.listar_todos()
+    return render_template("carritos/editar.html", carrito=carrito, clientes=clientes, productos=productos)
+
+@app.route("/carritos/<id_carrito>/eliminar-item/<id_producto>", methods=["POST"])
+def eliminar_item_carrito(id_carrito, id_producto):
+    CarritoController.eliminar_producto(id_carrito, id_producto)
+    return redirect(url_for("editar_carrito", id=id_carrito))
+
+@app.route("/carritos/eliminar/<id>", methods=["POST"])
+def eliminar_carrito(id):
+    CarritoController.eliminar(id)
+    return redirect(url_for("listar_carritos"))
 
 # ================= PERSONA 4: PEDIDOS, PAGOS Y ENTREGAS =================
 from models.pedido import Pedido
