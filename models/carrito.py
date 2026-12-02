@@ -1,16 +1,34 @@
+from typing import List
+from models.producto import Producto
+
+
 class ItemCarrito:
     def __init__(self, producto: Producto, cantidad: int):
         self.producto: Producto = producto
-        self.cantidad: int = cantidad
+        self.cantidad: int = int(cantidad)
         self.subtotal: float = self.calcular_subtotal()
 
     def calcular_subtotal(self) -> float:
         self.subtotal = self.producto.precio * self.cantidad
         return self.subtotal
 
+    def to_dict(self) -> dict:
+        return {
+            "producto": self.producto.to_dict(),
+            "cantidad": self.cantidad,
+            "subtotal": self.subtotal
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict):
+        producto = Producto.from_dict(data["producto"])
+        return cls(producto=producto, cantidad=int(data["cantidad"]))
+
 
 class Carrito:
-    def __init__(self):
+    def __init__(self, id: str = "", id_usuario: str = ""):
+        self.id: str = str(id)
+        self.id_usuario: str = str(id_usuario)
         self.items: List[ItemCarrito] = []
         self.total_productos: int = 0
 
@@ -31,3 +49,21 @@ class Carrito:
             self.total_productos = sum(item.cantidad for item in self.items)
             return f"Orden actualizada con {self.total_productos} productos."
         return "La orden no fue confirmada o el carrito está vacío."
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "id_usuario": self.id_usuario,
+            "items": [item.to_dict() for item in self.items],
+            "total_productos": self.total_productos
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict):
+        carrito = cls(
+            id=data.get("id", ""),
+            id_usuario=data.get("id_usuario", "")
+        )
+        carrito.items = [ItemCarrito.from_dict(i) for i in data.get("items", [])]
+        carrito.total_productos = sum(i.cantidad for i in carrito.items)
+        return carrito
